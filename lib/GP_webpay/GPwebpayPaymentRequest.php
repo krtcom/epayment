@@ -86,7 +86,18 @@ class GPwebpayPaymentRequest extends EPaymentMessage implements IEPaymentHttpRed
         if ($pkeyid === false) {
             throw new EPaymentException(__METHOD__ . ": Private key error.");
         }
-        openssl_sign($this->getSignatureBase(), $signature, $pkeyid);
+        $data = $this->getSignatureBase();
+        $signature = '';
+        if (!openssl_sign($data, $signature, $pkeyid, 'sha3-512')) {
+            $errors = array();
+            while (($error = openssl_error_string()) !== false) {
+                $errors[] = $error;
+            }
+
+            throw new EPaymentException(
+                __METHOD__ . ': openssl_sign failed: ' . implode('; ', $errors)
+            );
+        }
         $signature = base64_encode($signature);
         openssl_free_key($pkeyid);
         $this->fields["DIGEST"] = $signature;

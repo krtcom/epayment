@@ -76,8 +76,8 @@ class GPwebpayPaymentResponse extends EPaymentMessage implements IEPaymentHttpPa
             throw new EPaymentException(__METHOD__ . ": Public key error.");
         }
 
-        $result = openssl_verify($this->getSignatureBase(), base64_decode($this->DIGEST), $pubkeyid);
-        $result2 = openssl_verify($this->getSignatureBase1($merchantNumber), base64_decode($this->DIGEST1), $pubkeyid);
+        $result = openssl_verify($this->getSignatureBase(), base64_decode($this->DIGEST), $pubkeyid, 'sha3-512');
+        $result2 = openssl_verify($this->getSignatureBase1($merchantNumber), base64_decode($this->DIGEST1), $pubkeyid, 'sha3-512');
 
         openssl_free_key($pubkeyid);
 
